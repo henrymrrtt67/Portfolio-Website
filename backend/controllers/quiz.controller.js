@@ -11,7 +11,7 @@
  *   - Forward errors to the error-handling middleware via next(err)
  */
  
-const resourceService = require('../services/quiz.service');
+const quizService = require('../services/quiz.service');
  
 // ---------------------------------------------------------------------------
 // Helpers
@@ -33,64 +33,51 @@ class HttpError extends Error {
 // Controller methods
 // ---------------------------------------------------------------------------
  
-/** GET /resources?page=1&limit=10 */
-const getAll = asyncHandler(async (req, res) => {
-  const page = parseInt(req.query.page, 10) || 1;
-  const limit = parseInt(req.query.limit, 10) || 10;
  
-  const { items, total } = await resourceService.findAll({ page, limit });
+
  
-  res.status(200).json({
-    success: true,
-    data: items,
-    meta: { page, limit, total },
-  });
-});
- 
-/** GET /resources/:id */
-const getById = asyncHandler(async (req, res) => {
-  const resource = await resourceService.findById(req.params.id);
- 
-  if (!resource) {
-    throw new HttpError(404, 'Resource not found');
+/**
+ * GET /questions/random
+ * Returns one question with 4 shuffled answers. The correct answer is NOT
+ * included so it can't be read from the network tab.
+ */
+const getRandomQuestion = asyncHandler(async (req, res) => {
+  const question = await quizService.getRandomQuestion();
+
+  if (!question) {
+    throw new HttpError(404, 'No questions available');
   }
- 
-  res.status(200).json({ success: true, data: resource });
+
+  res.status(200).json({ success: true, data: question });
 });
- 
-/** POST /resources */
-const create = asyncHandler(async (req, res) => {
-  const { name, description } = req.body;
- 
-  if (!name) {
-    throw new HttpError(400, 'Name is required');
+
+/**
+ * POST /questions/:id/answer   body: { answerId }
+ * Checks the submitted answer and reveals the correct one.
+ */
+const checkAnswer = asyncHandler(async (req, res) => {
+  const { answerId } = req.body ?? {};
+
+  if (!answerId) {
+    throw new HttpError(400, 'answerId is required');
   }
- 
-  const resource = await resourceService.create({ name, description });
- 
-  res.status(201).json({ success: true, data: resource });
-});
- 
-/** PUT /resources/:id */
-const update = asyncHandler(async (req, res) => {
-  const resource = await resourceService.update(req.params.id, req.body);
- 
-  if (!resource) {
-    throw new HttpError(404, 'Resource not found');
+
+  const result = await quizService.checkAnswer(req.params.id, answerId);
+
+  if (!result) {
+    throw new HttpError(404, 'Question not found');
   }
- 
-  res.status(200).json({ success: true, data: resource });
+
+  res.status(200).json({ success: true, data: result });
 });
- 
-/** DELETE /resources/:id */
-const remove = asyncHandler(async (req, res) => {
-  const deleted = await resourceService.remove(req.params.id);
- 
-  if (!deleted) {
-    throw new HttpError(404, 'Resource not found');
-  }
- 
-  res.status(204).send();
-});
- 
-module.exports = { getAll, getById, create, update, remove, HttpError };
+
+module.exports = {
+  getAll,
+  getById,
+  create,
+  update,
+  remove,
+  getRandomQuestion,
+  checkAnswer,
+  HttpError,
+};
