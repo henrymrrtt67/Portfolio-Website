@@ -19,6 +19,7 @@
       <a href="#skills">Skills</a>
       <a href="#experience">Experience</a>
       <a href="#projects">Projects</a>
+      <a href="#quiz">Quiz</a>
       <a href="#contact">Contact</a>
     </nav>
   </div>
@@ -155,6 +156,20 @@
     </div>
   </div>
 </section>
+<section id="quiz">
+  <div class="wrap">
+    <h2>Quick quiz</h2>
+    <div class="quiz" id="quiz-app">
+      <p class="quiz-question" id="quiz-question" aria-live="polite">Loading question…</p>
+      <div class="quiz-grid" id="quiz-answers" role="group" aria-labelledby="quiz-question"></div>
+      <div class="quiz-foot">
+        <p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p>
+        <button type="button" class="quiz-next" id="quiz-next" hidden>Next question</button>
+      </div>
+    </div>
+    <p class="quiz-score" id="quiz-score" aria-live="polite">Score: <strong id="quiz-score-value">0 / 0</strong></p>
+  </div>
+</section>
 </main>
 
 <footer id="contact">
@@ -167,5 +182,6 @@
   </div>
 </footer>
 <script is:inline src="/scripts/index.js"></script>
+<script is:inline src="/scripts/quiz.js"></script>
 </body>
 </html>
