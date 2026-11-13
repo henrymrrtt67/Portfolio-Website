@@ -3,26 +3,35 @@ const assert = require('node:assert');
 const request = require('supertest');
 const app = require('../app');
 
-test('GET /api/quizzes returns a list', async () => {
-  const res = await request(app).get('/api/quizzes');
+test('GET /api/quizzes/questions/random returns a question with 4 answers', async () => {
+  const res = await request(app).get('/api/quizzes/questions/random');
 
   assert.strictEqual(res.status, 200);
   assert.strictEqual(res.body.success, true);
-  assert.ok(Array.isArray(res.body.data));
+  assert.ok(res.body.data.id);
+  assert.strictEqual(typeof res.body.data.question, 'string');
+  assert.strictEqual(res.body.data.answers.length, 4);
+  for (const a of res.body.data.answers) {
+    assert.ok(a.id && a.text);
+  }
+  // The correct answer must not be leaked to the client
+  assert.strictEqual(res.body.data.correctAnswerId, undefined);
 });
 
-test('POST /api/quizzes without a name returns 400', async () => {
-  const res = await request(app).post('/api/quizzes').send({});
+test('POST /api/quizzes/questions/:id/answer tells you if you are right', async () => {
+  const right = await request(app).post('/api/quizzes/questions/q1/answer').send({ answerId: 'b' });
+  assert.strictEqual(right.status, 200);
+  assert.strictEqual(right.body.data.correct, true);
 
-  assert.strictEqual(res.status, 400);
-  assert.strictEqual(res.body.success, false);
+  const wrong = await request(app).post('/api/quizzes/questions/q1/answer').send({ answerId: 'a' });
+  assert.strictEqual(wrong.body.data.correct, false);
+  assert.strictEqual(wrong.body.data.correctAnswerId, 'b');
 });
 
-test('POST /api/quizzes creates a quiz', async () => {
-  const res = await request(app)
-    .post('/api/quizzes')
-    .send({ name: 'Capitals', description: 'Geography quiz' });
+test('POST answer without answerId returns 400, unknown question returns 404', async () => {
+  const missing = await request(app).post('/api/quizzes/questions/q1/answer').send({});
+  assert.strictEqual(missing.status, 400);
 
-  assert.strictEqual(res.status, 201);
-  assert.strictEqual(res.body.data.name, 'Capitals');
+  const unknown = await request(app).post('/api/quizzes/questions/nope/answer').send({ answerId: 'a' });
+  assert.strictEqual(unknown.status, 404);
 });
