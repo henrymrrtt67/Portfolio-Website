@@ -37,18 +37,24 @@ class HttpError extends Error {
 
  
 /**
- * GET /questions/random
- * Returns one question with 4 shuffled answers. The correct answer is NOT
- * included so it can't be read from the network tab.
+ * GET /questions/random?exclude=q1,q2
+ * Returns one not-yet-asked question with 4 shuffled answers. The correct
+ * answer is NOT included so it can't be read from the network tab.
+ * When every question has been asked, `data` is null so the client can finish.
  */
 const getRandomQuestion = asyncHandler(async (req, res) => {
-  const question = await quizService.getRandomQuestion();
+  const exclude = String(req.query.exclude ?? '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean);
 
-  if (!question) {
+  const { question, total, remaining } = await quizService.getRandomQuestion(exclude);
+
+  if (total === 0) {
     throw new HttpError(404, 'No questions available');
   }
 
-  res.status(200).json({ success: true, data: question });
+  res.status(200).json({ success: true, data: question, meta: { total, remaining } });
 });
 
 /**

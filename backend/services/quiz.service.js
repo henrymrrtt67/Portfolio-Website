@@ -65,10 +65,20 @@ const toPublicQuestion = ({ id, question, answers }) => ({
   answers: shuffle(answers),
 });
 
-module.exports.getRandomQuestion = async () => {
-  if (questions.length === 0) return null;
-  const question = questions[Math.floor(Math.random() * questions.length)];
-  return toPublicQuestion(question);
+/**
+ * Picks a random question the player hasn't seen yet.
+ * Returns { question, total, remaining } where `question` is null once every
+ * question has been asked, and `remaining` counts those left after this one.
+ */
+module.exports.getRandomQuestion = async (excludeIds = []) => {
+  const exclude = new Set(excludeIds);
+  const pool = questions.filter((q) => !exclude.has(q.id));
+  const total = questions.length;
+
+  if (pool.length === 0) return { question: null, total, remaining: 0 };
+
+  const question = pool[Math.floor(Math.random() * pool.length)];
+  return { question: toPublicQuestion(question), total, remaining: pool.length - 1 };
 };
 
 /**
