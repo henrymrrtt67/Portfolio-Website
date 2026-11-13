@@ -8,7 +8,39 @@ document.addEventListener('DOMContentLoaded', function () {
   var feedbackEl = document.getElementById('quiz-feedback');
   var nextBtn = document.getElementById('quiz-next');
   var scoreEl = document.getElementById('quiz-score-value');
+  var box = document.getElementById('quiz-app');
+  var scoreBar = document.getElementById('quiz-score');
   if (!questionEl || !answersEl) return;
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Runs `change` (which alters the box's content) and animates the box's
+  // height from its old size to its new one instead of jumping.
+  function resizeBox(change) {
+    var start = box.offsetHeight;
+    change();
+    if (reduceMotion.matches) return;
+
+    var end = box.offsetHeight;
+    if (start === end) return;
+
+    box.style.height = start + 'px';
+    void box.offsetHeight;               // force reflow so the start height sticks
+    box.classList.add('is-resizing');
+    box.style.height = end + 'px';
+
+    var done = function () {
+      clearTimeout(fallback);
+      box.removeEventListener('transitionend', onEnd);
+      box.classList.remove('is-resizing');
+      box.style.height = '';             // back to natural height
+    };
+    var onEnd = function (e) {
+      if (e.target === box && e.propertyName === 'height') done();
+    };
+    var fallback = setTimeout(done, 700); // in case transitionend never fires
+    box.addEventListener('transitionend', onEnd);
+  }
 
   var current = null;
   var asked = [];                       // ids of questions already shown
@@ -52,18 +84,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function finish() {
     current = null;
-    answersEl.hidden = true;
-    questionEl.textContent = 'Quiz complete!';
-    feedbackEl.textContent = 'You scored ' + score.correct + ' out of ' + total + '.';
-    nextBtn.textContent = 'Play again';
-    nextBtn.hidden = false;
+    resizeBox(function () {
+      answersEl.hidden = true;
+      questionEl.textContent = 'Quiz complete!';
+      feedbackEl.textContent = 'You scored ' + score.correct + ' out of ' + total + '.';
+      nextBtn.textContent = 'Play again';
+      nextBtn.hidden = false;
+    });
+    if (scoreBar) scoreBar.hidden = true;  // final score is shown in the box instead
   }
 
   function restart() {
     asked = [];
     score = { correct: 0, answered: 0 };
     updateScore();
-    loadQuestion();
+    if (scoreBar) scoreBar.hidden = false;
+    resizeBox(loadQuestion);             // grows back to the answer square
   }
 
   function render(q) {
