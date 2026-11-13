@@ -67,15 +67,15 @@ const toPublicQuestion = ({ id, question, answers }) => ({
 
 module.exports.getRandomQuestion = async () => {
   if (questions.length === 0) return null;
-  const q = questions[Math.floor(Math.random() * questions.length)];
-  return toPublicQuestion(q);
+  const question = questions[Math.floor(Math.random() * questions.length)];
+  return toPublicQuestion(question);
 };
 
 /**
  * Returns { correct, correctAnswerId } or null if the question doesn't exist.
  */
 module.exports.checkAnswer = async (questionId, answerId) => {
-  const q = questions.find((x) => x.id === questionId);
-  if (!q) return null;
-  return { correct: q.correctAnswerId === answerId, correctAnswerId: q.correctAnswerId };
+  const question = questions.find((x) => x.id === questionId);
+  if (!question) return null;
+  return { correct: question.correctAnswerId === answerId, correctAnswerId: question.correctAnswerId };
 };
