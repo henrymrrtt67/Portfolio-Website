@@ -21,13 +21,7 @@ const quizService = require('../services/quiz.service');
 const asyncHandler = (fn) => (req, res, next) =>
   Promise.resolve(fn(req, res, next)).catch(next);
  
-/** Small custom error so the error middleware can read a status code. */
-class HttpError extends Error {
-  constructor(statusCode, message) {
-    super(message);
-    this.statusCode = statusCode;
-  }
-}
+const HttpError = require('../utils/http-error');
  
 // ---------------------------------------------------------------------------
 // Controller methods
@@ -42,11 +36,9 @@ class HttpError extends Error {
  * answer is NOT included so it can't be read from the network tab.
  * When every question has been asked, `data` is null so the client can finish.
  */
-const getRandomQuestion = asyncHandler(async (req, res) => {
-  const exclude = String(req.query.exclude ?? '')
-    .split(',')
-    .map((id) => id.trim())
-    .filter(Boolean);
+const getRandomQuestion = asyncHandler(async (_req, res) => {
+  // Parsed and validated by middleware/validate.js (excludeQuery)
+  const exclude = res.locals.excludeIds ?? [];
 
   const { question, total, remaining } = await quizService.getRandomQuestion(exclude);
 
@@ -62,11 +54,8 @@ const getRandomQuestion = asyncHandler(async (req, res) => {
  * Checks the submitted answer and reveals the correct one.
  */
 const checkAnswer = asyncHandler(async (req, res) => {
-  const { answerId } = req.body ?? {};
-
-  if (!answerId) {
-    throw new HttpError(400, 'answerId is required');
-  }
+  // id and answerId are validated by middleware/validate.js
+  const { answerId } = req.body;
 
   const result = await quizService.checkAnswer(req.params.id, answerId);
 
