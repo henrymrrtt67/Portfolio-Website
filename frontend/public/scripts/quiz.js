@@ -11,6 +11,9 @@ document.addEventListener('DOMContentLoaded', function () {
   if (!questionEl || !answersEl) return;
 
   var current = null;
+  var asked = [];                       // ids of questions already shown
+  var total = 0;
+  var remaining = 0;
   var score = { correct: 0, answered: 0 };
 
   function updateScore() {
@@ -27,10 +30,19 @@ document.addEventListener('DOMContentLoaded', function () {
     answersEl.innerHTML = '';
     feedbackEl.textContent = '';
     nextBtn.hidden = true;
+    answersEl.hidden = false;
 
-    fetch(API + '/random')
+    var url = API + '/random';
+    if (asked.length) url += '?exclude=' + asked.map(encodeURIComponent).join(',');
+
+    fetch(url)
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (body) { render(body.data); })
+      .then(function (body) {
+        total = body.meta.total;
+        remaining = body.meta.remaining;
+        if (body.data) render(body.data);
+        else finish();
+      })
       .catch(function () {
         questionEl.textContent = 'Couldn’t load a question right now.';
         nextBtn.textContent = 'Try again';
@@ -38,8 +50,25 @@ document.addEventListener('DOMContentLoaded', function () {
       });
   }
 
+  function finish() {
+    current = null;
+    answersEl.hidden = true;
+    questionEl.textContent = 'Quiz complete!';
+    feedbackEl.textContent = 'You scored ' + score.correct + ' out of ' + total + '.';
+    nextBtn.textContent = 'Play again';
+    nextBtn.hidden = false;
+  }
+
+  function restart() {
+    asked = [];
+    score = { correct: 0, answered: 0 };
+    updateScore();
+    loadQuestion();
+  }
+
   function render(q) {
     current = q;
+    asked.push(q.id);
     questionEl.textContent = q.question;
     q.answers.forEach(function (a) {
       var btn = document.createElement('button');
@@ -75,7 +104,7 @@ document.addEventListener('DOMContentLoaded', function () {
           if (right) right.classList.add('correct');
         }
         feedbackEl.textContent = result.correct ? 'Correct!' : 'Not quite.';
-        nextBtn.textContent = 'Next question';
+        nextBtn.textContent = remaining > 0 ? 'Next question' : 'See final score';
         nextBtn.hidden = false;
       })
       .catch(function () {
@@ -84,6 +113,10 @@ document.addEventListener('DOMContentLoaded', function () {
       });
   }
 
-  nextBtn.addEventListener('click', loadQuestion);
+  nextBtn.addEventListener('click', function () {
+    // After the final screen the button restarts; otherwise it moves on
+    if (!current && answersEl.hidden) restart();
+    else loadQuestion();
+  });
   loadQuestion();
 });
