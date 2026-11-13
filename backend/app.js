@@ -14,4 +14,9 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(3000, () => console.log('API running on http://localhost:3000'));
+// Only start the server when run directly (not when required by tests)
+if (require.main === module) {
+  app.listen(3000, () => console.log('API running on http://localhost:3000'));
+}
+
+module.exports = app;
