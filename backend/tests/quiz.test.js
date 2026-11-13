@@ -35,3 +35,22 @@ test('POST answer without answerId returns 400, unknown question returns 404', a
   const unknown = await request(app).post('/api/quizzes/questions/nope/answer').send({ answerId: 'a' });
   assert.strictEqual(unknown.status, 404);
 });
+
+
+test('GET random with exclude never repeats and returns null once all asked', async () => {
+  const seen = [];
+  for (;;) {
+    const res = await request(app)
+      .get('/api/quizzes/questions/random')
+      .query(seen.length ? { exclude: seen.join(',') } : {});
+    assert.strictEqual(res.status, 200);
+    if (res.body.data === null) {
+      assert.strictEqual(res.body.meta.remaining, 0);
+      assert.strictEqual(seen.length, res.body.meta.total);
+      break;
+    }
+    assert.ok(!seen.includes(res.body.data.id), 'question repeated');
+    seen.push(res.body.data.id);
+    assert.strictEqual(res.body.meta.remaining, res.body.meta.total - seen.length);
+  }
+});
