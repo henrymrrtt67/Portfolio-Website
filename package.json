@@ -11,6 +11,7 @@
     "dev:api": "npm run dev --prefix backend",
     "dev:web": "npm run dev --prefix frontend",
     "build": "astro build",
+    "test": "npm run test --prefix backend",
     "preview": "astro preview"
   },
   "dependencies": {
