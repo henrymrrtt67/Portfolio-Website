@@ -72,11 +72,6 @@ const checkAnswer = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
-  getAll,
-  getById,
-  create,
-  update,
-  remove,
   getRandomQuestion,
   checkAnswer,
   HttpError,
