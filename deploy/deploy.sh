@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
-# Deploys the portfolio API on the server: updates the checkout to origin/main, rebuilds
+# Deploys the portfolio API on the server: updates the checkout to a commit on main, rebuilds
 # the container, checks it answers, and rolls back to the previous build if it doesn't.
 # It also installs the Caddy site file into Bullpen and reloads Caddy when that changes.
 #
-# Run on the server from anywhere:  bash ~/portfolio/deploy/deploy.sh
+# GitHub Actions runs it over SSH after CI passes (.github/workflows/deploy-backend.yml),
+# passing the commit as the SSH command. The server's authorized_keys forces this script
+# for that key, so the key can deploy a commit from main and do nothing else.
+#
+# By hand on the server:  bash ~/portfolio/deploy/deploy.sh [commit]   (default: latest main)
 # Needs: API_DOMAIN in deploy/.env, and Bullpen checked out at $BULLPEN_DIR.
 #
 # The whole script is one { ... } block so bash reads all of it before running:
@@ -18,9 +22,27 @@ cd "$(dirname "$0")/.."
 exec 9>/tmp/portfolio-deploy.lock
 flock 9
 
+# The commit to deploy: from the SSH command (GitHub Actions), an argument, or latest main
+sha="${SSH_ORIGINAL_COMMAND:-${1:-}}"
+if [ -n "$sha" ] && [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "Usage: deploy.sh [full 40-character commit hash]" >&2
+  exit 2
+fi
+
 git fetch --quiet origin main
+target="${sha:-$(git rev-parse origin/main)}"
+if ! git merge-base --is-ancestor "$target" origin/main 2>/dev/null; then
+  echo "${target:0:7} isn't on main; refusing to deploy it." >&2
+  exit 2
+fi
+
 old="$(git rev-parse HEAD)"
-git merge --ff-only --quiet origin/main
+if [ "$old" != "$target" ] && git merge-base --is-ancestor "$target" "$old"; then
+  # Deploys can finish out of order; never go back to an older commit
+  echo "A newer commit (${old:0:7}) is already deployed; nothing to do."
+  exit 0
+fi
+git merge --ff-only --quiet "$target"
 new="$(git rev-parse HEAD)"
 echo "Checkout: ${old:0:7} -> ${new:0:7}"
 

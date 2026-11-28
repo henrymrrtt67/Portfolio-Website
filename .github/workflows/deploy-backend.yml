@@ -1,0 +1,67 @@
+# Deploys the API to the Oracle server after the CI checks pass.
+#
+# GitHub connects over SSH with a key that the server only lets run deploy/deploy.sh,
+# passing this commit. The script rebuilds, health-checks and rolls back on failure.
+#
+# Secrets (Settings > Secrets and variables > Actions):
+#   DEPLOY_HOST         the server's public IP
+#   DEPLOY_USER         the SSH user (opc on Oracle Linux)
+#   DEPLOY_SSH_KEY      the deploy key's private half
+#   DEPLOY_KNOWN_HOSTS  the server's host key line, so GitHub knows it's your server
+name: Deploy backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'deploy/**'
+      - 'Dockerfile'
+      - '.github/workflows/deploy-backend.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # The same checks as CI. If any fail, nothing deploys.
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: checks
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://henry-api.duckdns.org
+    concurrency:
+      group: backend-production
+      cancel-in-progress: false     # never stop a deploy halfway; the next one waits
+    steps:
+      - name: Set up the SSH key
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$DEPLOY_SSH_KEY" ] || [ -z "$DEPLOY_KNOWN_HOSTS" ]; then
+            echo "::error::Set the DEPLOY_* secrets (see the top of this workflow)."; exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Deploy ${{ github.sha }}
+        run: ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" "${{ github.sha }}"
+
+      - name: Check the public API answers
+        run: |
+          for i in $(seq 1 10); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://henry-api.duckdns.org/api/quizzes/questions/random) || true
+            [ "$code" = 200 ] && { echo "API answers (200)"; exit 0; }
+            sleep 3
+          done
+          echo "::error::https://henry-api.duckdns.org didn't answer after the deploy (last status: $code)"; exit 1
+
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
