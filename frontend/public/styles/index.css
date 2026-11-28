@@ -28,7 +28,9 @@ section{padding:3.5rem 0;border-top:1px solid var(--line)}
 
 header.top{padding:1.25rem 0;background:var(--hero)}
 header.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
-.brand{font-family:var(--head);font-weight:700;text-decoration:none;color:#fff}
+.brand{display:inline-flex;align-items:center;gap:.65rem;font-family:var(--head);font-weight:700;text-decoration:none;color:#fff}
+/* Faint outline so the navy badge still reads as a shape on the navy header */
+.brand-logo{display:block;width:2.25rem;height:2.25rem;border-radius:22%;box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}
 nav{display:flex;gap:1.25rem;flex-wrap:wrap}
 nav a{color:#D6E2FF;text-decoration:none}
 nav a:hover{color:#fff;text-decoration:underline}
