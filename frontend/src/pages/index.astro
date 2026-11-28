@@ -141,16 +141,16 @@
       </article>
 
       <article class="project">
-        <h3>[Third project name]</h3>
-        <p>[One line: what it is and who it’s for.]</p>
+        <h3>BasicPact: contract testing with Pact</h3>
+        <p>A worked example of consumer-driven contract testing in .NET, showing how two services can be tested separately and still be sure they agree on the API between them.</p>
         <dl>
-          <dt>Problem</dt><dd>[What was broken or missing.]</dd>
-          <dt>My role</dt><dd>[What you personally did.]</dd>
-          <dt>Key decision</dt><dd>[One tradeoff you made and why.]</dd>
-          <dt>Result</dt><dd>[A number or concrete outcome.]</dd>
+          <dt>Problem</dt><dd>End-to-end tests need both services deployed together, so they’re slow and flaky, and a failure rarely says what broke.</dd>
+          <dt>My role</dt><dd>Built the consumer and provider, the contract tests on both sides, and CI that runs them in order. Later modernised it to .NET 10 and PactNet 5.</dd>
+          <dt>Key decision</dt><dd>The consumer writes the contract and matches on types, not exact values, so the provider is held only to what the consumer actually uses and can change everything else freely.</dd>
+          <dt>Result</dt><dd>Breaking the provider on purpose, by renaming a field, fails the build and names the exact field. I added that check after finding the first version’s provider test never verified anything.</dd>
         </dl>
-        <ul class="tags"><li>[Go]</li><li>[AWS]</li></ul>
-        <div class="links"><a href="#">Live demo</a><a href="#">Source code</a></div>
+        <ul class="tags"><li>.NET 10</li><li>C#</li><li>Pact</li><li>xUnit</li><li>GitHub Actions</li></ul>
+        <div class="links"><a href="https://github.com/henrymrrtt67/BasicPact">Source code</a></div>
       </article>
 
     </div>
