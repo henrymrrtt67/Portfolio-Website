@@ -41,17 +41,6 @@ nav a:hover{color:#fff;text-decoration:underline}
 .btn.primary{background:#D62839;border-color:#D62839;color:#fff}
 .btn:hover{background:#fff;border-color:#fff;color:#0B3D91}
 
-.status{margin-top:3rem;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:.75rem;padding:1.25rem}
-.status-head{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:.9rem;font-weight:500}
-.status-head .ok{color:var(--ok)}
-.dot{display:inline-block;width:.65rem;height:.65rem;border-radius:50%;background:var(--ok);margin-right:.5rem}
-.bars{display:flex;gap:2px;height:2.25rem}
-.bars span{flex:1;background:var(--ok);border-radius:2px;min-width:2px}
-.bars span.warn{background:var(--warn)}
-.bars span.bad{background:var(--bad)}
-.status-foot{display:flex;justify-content:space-between;color:var(--muted);font-size:.875rem;margin:.6rem 0 0}
-.status-note{color:var(--muted);font-size:.875rem;margin:.75rem 0 0}
-
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:.75rem;padding:1.5rem}
 .panel h3{font-size:1.25rem;margin-bottom:.4rem}
