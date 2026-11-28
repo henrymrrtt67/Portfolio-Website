@@ -1,0 +1,10 @@
+# Caddy site for the portfolio API. deploy.sh fills in {API_DOMAIN} from deploy/.env and
+# copies this into Bullpen's deploy/sites/ folder, which Bullpen's Caddyfile imports.
+{API_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy portfolio-api:3000 {
+		# Hold requests for a few seconds while the API restarts instead of answering 502
+		lb_try_duration 15s
+		lb_try_interval 250ms
+	}
+}
