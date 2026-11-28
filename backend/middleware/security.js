@@ -1,6 +1,7 @@
 const http = require('node:http');
 const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');
+const HttpError = require('../utils/http-error');
 
 /**
  * Secure HTTP response headers (no-sniff, frame-ancestors, HSTS, etc.).
@@ -21,6 +22,17 @@ const apiLimiter = rateLimit({
   legacyHeaders: false,
   message: { success: false, message: 'Too many requests, please try again later.' },
 });
+
+/**
+ * For routes that do something on a visitor's behalf (start a build, send an email).
+ * Requires the X-Requested-With header the site's own scripts send. Browsers won't
+ * send a custom header to another site without permission (CORS), so other
+ * websites can't make visitors' browsers call these routes.
+ */
+const requireSameSiteScript = (req, _res, next) => {
+  if (req.get('X-Requested-With') !== 'portfolio') return next(new HttpError(403, 'Forbidden'));
+  next();
+};
 
 /** JSON 404 for any route that doesn't exist. */
 const notFound = (req, res) => {
@@ -46,4 +58,4 @@ const errorHandler = (err, req, res, next) => {
   res.status(status).json({ success: false, message });
 };
 
-module.exports = { securityHeaders, apiLimiter, notFound, errorHandler };
+module.exports = { securityHeaders, apiLimiter, requireSameSiteScript, notFound, errorHandler };
