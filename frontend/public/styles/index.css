@@ -105,10 +105,30 @@ nav a:hover{color:#fff;text-decoration:underline}
 .quiz-score strong{color:var(--ink);font-family:var(--head);font-size:1.15rem}
 
 footer{padding:2.5rem 0 3rem;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
-.big-mail{font-family:var(--head);font-size:clamp(1.5rem,4vw,2.25rem);font-weight:700;word-break:break-word}
+
+/* Contact form (sent by /scripts/contact.js) */
+.contact{max-width:40rem;margin:1.5rem 0;padding:1.5rem;display:grid;gap:1rem;background:var(--surface);
+  border:1px solid var(--line);border-radius:.75rem;font-size:1rem}
+.contact-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.contact label{display:grid;gap:.35rem;color:var(--ink);font-weight:500}
+.contact input,.contact textarea{width:100%;padding:.65rem .8rem;font:400 1rem/1.4 var(--body);color:var(--ink);
+  background:var(--bg);border:1.5px solid var(--line);border-radius:.5rem}
+.contact textarea{resize:vertical;min-height:8rem}
+.contact input:focus-visible,.contact textarea:focus-visible{outline:none;border-color:var(--accent)}
+.contact-trap{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.contact-foot{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.contact-send{padding:.7rem 1.25rem;border-radius:.5rem;font:500 1rem var(--body);background:var(--red);
+  border:1.5px solid var(--red);color:#fff;cursor:pointer}
+.contact-send:hover:not(:disabled){filter:brightness(1.08)}
+.contact-send:disabled{opacity:.6;cursor:default}
+.contact-status{margin:0;font-weight:500}
+.contact-status.is-ok{color:var(--ok)}
+.contact-status.is-error{color:var(--bad)}
+.contact-alt{font-size:.95rem}
 
 @media (max-width:640px){
   .cols{grid-template-columns:1fr}
+  .contact-row{grid-template-columns:1fr}
   .project dl{grid-template-columns:1fr}
   .project dt{margin-top:.5rem}
 }
