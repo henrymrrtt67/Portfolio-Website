@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!fields.name.value.trim()) return [fields.name, 'Please fill in your name.'];
     if (!fields.email.value.trim()) return [fields.email, 'Please fill in your email.'];
     if (!fields.email.checkValidity()) return [fields.email, 'Please enter a valid email address.'];
+    if (!fields.subject.value.trim()) return [fields.subject, 'Please add a subject.'];
     if (!fields.message.value.trim()) return [fields.message, 'Please write a message.'];
     return null;
   }
@@ -44,6 +45,7 @@ document.addEventListener('DOMContentLoaded', function () {
       body: JSON.stringify({
         name: fields.name.value,
         email: fields.email.value,
+        subject: fields.subject.value,
         message: fields.message.value,
         website: fields.website.value,
       }),

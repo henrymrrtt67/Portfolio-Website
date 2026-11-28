@@ -33,7 +33,7 @@ const createContactService = ({
   let mailer = transport;
 
   /** Sends one message. Input must already be validated (see middleware/validate.js). */
-  const send = async ({ name, email, message }) => {
+  const send = async ({ name, email, subject, message }) => {
     if (!configured || !to) throw new HttpError(503, 'The contact form isn’t set up yet');
     mailer ??= createGmailTransport(user, pass);
 
@@ -42,9 +42,10 @@ const createContactService = ({
         from: { name: 'Portfolio contact form', address: user || to },
         to,
         replyTo: { name, address: email },
-        subject: `Portfolio: message from ${name}`,
+        // The visitor's own summary first, so the inbox shows what they want at a glance
+        subject: `Portfolio: ${subject} (from ${name})`,
         // Plain text only, so nothing a visitor writes can be rendered as HTML
-        text: `${message}\n\n---\nFrom: ${name} <${email}>\nSent from the contact form on your portfolio. Reply to this email to answer them.`,
+        text: `${message}\n\n---\nSubject: ${subject}\nFrom: ${name} <${email}>\nSent from the contact form on your portfolio. Reply to this email to answer them.`,
       });
     } catch (err) {
       console.error(`Contact form: sending failed: ${err.message}`);

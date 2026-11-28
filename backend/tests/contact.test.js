@@ -6,7 +6,12 @@ const contactService = require('../services/contact.service');
 const { contactBody } = require('../middleware/validate');
 const app = require('../app');
 
-const VALID = { name: 'Jane Smith', email: 'jane@example.com', message: 'Hi Henry, are you free next month?' };
+const VALID = {
+  name: 'Jane Smith',
+  email: 'jane@example.com',
+  subject: 'Contract role: .NET developer',
+  message: 'Hi Henry, are you free next month?',
+};
 
 /** A fake mail transport that records what would have been sent. */
 const fakeTransport = ({ fail = false } = {}) => {
@@ -39,14 +44,18 @@ const quietly = async (fn) => {
 // ---------------------------------------------------------------------------
 
 test('accepts a valid message and trims it', () => {
-  const { error, locals } = validate({ name: '  Jane Smith ', email: ' jane@example.com', message: ' Hi \n' });
+  const { error, locals } = validate({
+    name: '  Jane Smith ', email: ' jane@example.com', subject: ' Quick question ', message: ' Hi \n',
+  });
   assert.strictEqual(error, null);
-  assert.deepStrictEqual(locals.contact, { name: 'Jane Smith', email: 'jane@example.com', message: 'Hi' });
+  assert.deepStrictEqual(locals.contact, {
+    name: 'Jane Smith', email: 'jane@example.com', subject: 'Quick question', message: 'Hi',
+  });
   assert.strictEqual(locals.isBot, false);
 });
 
 test('rejects missing, blank or non-text fields', () => {
-  for (const key of ['name', 'email', 'message']) {
+  for (const key of ['name', 'email', 'subject', 'message']) {
     assert.strictEqual(validate({ ...VALID, [key]: undefined }).error.statusCode, 400, `missing ${key}`);
     assert.strictEqual(validate({ ...VALID, [key]: '   ' }).error.statusCode, 400, `blank ${key}`);
     assert.strictEqual(validate({ ...VALID, [key]: 42 }).error.statusCode, 400, `number ${key}`);
@@ -63,6 +72,16 @@ test('rejects invalid email addresses', () => {
 test('rejects line breaks in the name, which could inject email headers', () => {
   const { error } = validate({ ...VALID, name: 'Jane\r\nBcc: everyone@example.com' });
   assert.strictEqual(error.statusCode, 400);
+});
+
+test('rejects line breaks in the subject, which could inject email headers', () => {
+  const { error } = validate({ ...VALID, subject: 'Hello\r\nBcc: everyone@example.com' });
+  assert.strictEqual(error.statusCode, 400);
+});
+
+test('rejects subjects over 150 characters', () => {
+  assert.strictEqual(validate({ ...VALID, subject: 'x'.repeat(151) }).error.statusCode, 400);
+  assert.strictEqual(validate({ ...VALID, subject: 'x'.repeat(150) }).error, null);
 });
 
 test('allows line breaks in the message', () => {
@@ -95,7 +114,8 @@ test('emails the owner from their own address, with the visitor as Reply-To', as
   assert.deepStrictEqual(mail.from, { name: 'Portfolio contact form', address: 'owner@gmail.com' });
   assert.strictEqual(mail.to, 'owner@gmail.com');
   assert.deepStrictEqual(mail.replyTo, { name: 'Jane Smith', address: 'jane@example.com' });
-  assert.strictEqual(mail.subject, 'Portfolio: message from Jane Smith');
+  assert.strictEqual(mail.subject, 'Portfolio: Contract role: .NET developer (from Jane Smith)');
+  assert.match(mail.text, /Subject: Contract role: \.NET developer/);
   assert.match(mail.text, /^Hi Henry, are you free next month\?/);
   assert.match(mail.text, /From: Jane Smith <jane@example\.com>/);
   assert.strictEqual(mail.html, undefined);
