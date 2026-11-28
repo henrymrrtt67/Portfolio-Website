@@ -19,13 +19,14 @@ test('GET /api/quizzes/questions/random returns a question with 4 answers', asyn
 });
 
 test('POST /api/quizzes/questions/:id/answer tells you if you are right', async () => {
-  const right = await request(app).post('/api/quizzes/questions/q1/answer').send({ answerId: 'b' });
+  // q1: "How many mammals lay eggs?" The answer is 5 (id 'd')
+  const right = await request(app).post('/api/quizzes/questions/q1/answer').send({ answerId: 'd' });
   assert.strictEqual(right.status, 200);
   assert.strictEqual(right.body.data.correct, true);
 
   const wrong = await request(app).post('/api/quizzes/questions/q1/answer').send({ answerId: 'a' });
   assert.strictEqual(wrong.body.data.correct, false);
-  assert.strictEqual(wrong.body.data.correctAnswerId, 'b');
+  assert.strictEqual(wrong.body.data.correctAnswerId, 'd');
 });
 
 test('POST answer without answerId returns 400, unknown question returns 404', async () => {
