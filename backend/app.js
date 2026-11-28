@@ -1,6 +1,7 @@
 const express = require('express');
 const helmet = require('helmet');
 const quizRoutes = require('./routes/quiz.routes');
+const ciRoutes = require('./routes/ci.routes');
 const { securityHeaders, apiLimiter, notFound, errorHandler } = require('./middleware/security');
 
 const app = express();
@@ -14,6 +15,7 @@ app.use('/api', securityHeaders);
 app.use('/api', express.json({ limit: '1kb' })); // payloads here are tiny
 app.use('/api', apiLimiter);
 app.use('/api/quizzes', quizRoutes);
+app.use('/api/ci', ciRoutes);
 
 // In the single-container build, the Astro site is built to static files and
 // served from here. STATIC_DIR is set by the Dockerfile; unset in local dev.
