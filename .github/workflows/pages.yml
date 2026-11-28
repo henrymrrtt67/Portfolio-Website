@@ -1,4 +1,4 @@
-# Builds the Astro site and publishes it to GitHub Pages.
+# Builds the Astro site and publishes it to GitHub Pages, after the CI checks pass.
 #
 # The site's interactive parts (quiz, CI status, contact form) call the Express API,
 # which runs elsewhere. Set its address as the repository variable API_BASE
@@ -25,7 +25,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The same checks as CI (tests, builds, Docker smoke test). If any fail, nothing deploys.
+  checks:
+    uses: ./.github/workflows/ci.yml
+
   build:
+    needs: checks
     runs-on: ubuntu-latest
     defaults:
       run:
