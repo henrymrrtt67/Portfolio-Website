@@ -24,10 +24,38 @@ const apiLimiter = rateLimit({
 });
 
 /**
+ * Lets the listed sites (e.g. the GitHub Pages copy of the portfolio) call this API
+ * from the browser. Any other site gets no CORS headers, so browsers block it.
+ * `origins` is a comma-separated list like "https://henrymrrtt67.github.io".
+ */
+const createCors = (origins = '') => {
+  const allowed = new Set(origins.split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean));
+
+  return (req, res, next) => {
+    res.vary('Origin');
+    const origin = req.get('Origin');
+    if (origin && allowed.has(origin)) {
+      res.set({
+        'Access-Control-Allow-Origin': origin,
+        'Access-Control-Allow-Methods': 'GET, POST',
+        'Access-Control-Allow-Headers': 'Content-Type, X-Requested-With',
+        'Access-Control-Expose-Headers': 'Retry-After',
+        'Access-Control-Max-Age': '600',
+      });
+    }
+    // Preflight: answer here; the browser decides from the headers above
+    if (req.method === 'OPTIONS') return res.sendStatus(204);
+    next();
+  };
+};
+
+const cors = createCors(process.env.CORS_ORIGINS);
+
+/**
  * For routes that do something on a visitor's behalf (start a build, send an email).
  * Requires the X-Requested-With header the site's own scripts send. Browsers won't
- * send a custom header to another site without permission (CORS), so other
- * websites can't make visitors' browsers call these routes.
+ * send a custom header to another site unless CORS allows that site (see createCors),
+ * so other websites can't make visitors' browsers call these routes.
  */
 const requireSameSiteScript = (req, _res, next) => {
   if (req.get('X-Requested-With') !== 'portfolio') return next(new HttpError(403, 'Forbidden'));
@@ -58,4 +86,4 @@ const errorHandler = (err, req, res, next) => {
   res.status(status).json({ success: false, message });
 };
 
-module.exports = { securityHeaders, apiLimiter, requireSameSiteScript, notFound, errorHandler };
+module.exports = { securityHeaders, apiLimiter, cors, createCors, requireSameSiteScript, notFound, errorHandler };

@@ -1,7 +1,9 @@
 // Quiz widget: fetches a question with 4 answers and checks the chosen one
 // against the API. The correct answer is never sent with the question.
 document.addEventListener('DOMContentLoaded', function () {
-  var API = '/api/quizzes/questions';
+  // Where the API lives: same site by default, or another server (set at build time)
+  var API_BASE = (document.querySelector('meta[name="api-base"]') || {}).content || '';
+  var API = API_BASE + '/api/quizzes/questions';
 
   var questionEl = document.getElementById('quiz-question');
   var answersEl = document.getElementById('quiz-answers');

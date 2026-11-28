@@ -1,0 +1,66 @@
+# Builds the Astro site and publishes it to GitHub Pages.
+#
+# The site's interactive parts (quiz, CI status, contact form) call the Express API,
+# which runs elsewhere. Set its address as the repository variable API_BASE
+# (Settings > Secrets and variables > Actions > Variables), e.g. https://api.example.com,
+# and add the Pages address to the API's CORS_ORIGINS.
+name: Publish to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer push replaces a deploy that hasn't started yet
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Build
+        run: npm run build
+        env:
+          # e.g. /Portfolio-Website, so links work under the Pages sub-path
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          PUBLIC_API_BASE: ${{ vars.API_BASE }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
