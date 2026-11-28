@@ -1,7 +1,7 @@
 :root{
   --bg:#F4F7FC; --surface:#FFFFFF; --ink:#0B1F4B; --muted:#4A5A7A; --line:#D3DCEE;
   --hero:#0B3D91; --accent:#0B3D91; --red:#D62839; --ok:#1E5BD8; --warn:#F08A93; --bad:#D62839;
-  --head:"Bricolage Grotesque",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif;
+  --head:"Playfair Display",Georgia,serif; --body:"IBM Plex Sans",system-ui,sans-serif;
   color-scheme:light;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
