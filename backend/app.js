@@ -2,6 +2,7 @@ const express = require('express');
 const helmet = require('helmet');
 const quizRoutes = require('./routes/quiz.routes');
 const ciRoutes = require('./routes/ci.routes');
+const contactRoutes = require('./routes/contact.routes');
 const { securityHeaders, apiLimiter, notFound, errorHandler } = require('./middleware/security');
 
 const app = express();
@@ -12,10 +13,13 @@ app.disable('x-powered-by');
 // app.set('trust proxy', 1);
 
 app.use('/api', securityHeaders);
-app.use('/api', express.json({ limit: '1kb' })); // payloads here are tiny
+// Contact messages need more room; this runs first, and the 1kb parser below skips bodies already read
+app.use('/api/contact', express.json({ limit: '16kb' }));
+app.use('/api', express.json({ limit: '1kb' })); // other payloads here are tiny
 app.use('/api', apiLimiter);
 app.use('/api/quizzes', quizRoutes);
 app.use('/api/ci', ciRoutes);
+app.use('/api/contact', contactRoutes);
 
 // In the single-container build, the Astro site is built to static files and
 // served from here. STATIC_DIR is set by the Dockerfile; unset in local dev.
