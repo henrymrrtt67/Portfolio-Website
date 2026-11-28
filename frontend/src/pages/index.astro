@@ -115,29 +115,29 @@
     <div class="projects">
 
       <article class="project">
-        <h3>[Project name]</h3>
-        <p>[One line: what it is and who it’s for.]</p>
+        <h3>Bullpen</h3>
+        <p>A news site for Australian readers that shows who owns each outlet and which media groups did, or didn’t, cover a story.</p>
         <dl>
-          <dt>Problem</dt><dd>[What was broken or missing.]</dd>
-          <dt>My role</dt><dd>[What you personally did.]</dd>
-          <dt>Key decision</dt><dd>[One tradeoff you made and why.]</dd>
-          <dt>Result</dt><dd>[A number or concrete outcome.]</dd>
+          <dt>Problem</dt><dd>A handful of companies own most of Australia’s newsrooms, but that’s hard to see in a single day’s news.</dd>
+          <dt>My role</dt><dd>Built and run it solo: reading 180 news feeds every 15 minutes, grouping articles about the same story by headline, coverage-gap reports, Stripe subscriptions, and automated deploys with rollback.</dd>
+          <dt>Key decision</dt><dd>Publishers’ feed terms allow only non-commercial use, so the news stays free and subscribers pay only for Bullpen’s own analysis.</dd>
+          <dt>Result</dt><dd>Live, with 377 automated tests, running on Oracle Cloud’s free tier for $0 a month. I also built a Chrome, Edge and Firefox extension that shows who owns the news site you’re reading, as a cheap way to test demand before building further.</dd>
         </dl>
-        <ul class="tags"><li>[React]</li><li>[Node.js]</li><li>[PostgreSQL]</li></ul>
-        <div class="links"><a href="#">Live demo</a><a href="#">Source code</a></div>
+        <ul class="tags"><li>ASP.NET Core</li><li>SQLite</li><li>Docker</li><li>Stripe</li><li>GitHub Actions</li></ul>
+        <div class="links"><a href="https://bullpennews.duckdns.org">Live site</a><a href="https://github.com/henrymrrtt67/bullpen-case-study">Case study</a><a href="https://github.com/henrymrrtt67/news-accumulator">Source code</a><a href="https://github.com/henrymrrtt67/news-accumulator-browser-extension">Extension</a></div>
       </article>
 
       <article class="project">
-        <h3>[Reliability project name]</h3>
-        <p>[One line: the system and what you improved.]</p>
+        <h3>Orders API with AI message triage</h3>
+        <p>A REST API for managing an online store’s orders, with an endpoint that uses Claude to sort customer messages.</p>
         <dl>
-          <dt>Problem</dt><dd>[Outages, alert noise, slow deploys.]</dd>
-          <dt>My role</dt><dd>[What you personally did.]</dd>
-          <dt>Key decision</dt><dd>[One tradeoff you made and why.]</dd>
-          <dt>Result</dt><dd>[Fewer incidents, faster deploys, lower cost.]</dd>
+          <dt>Problem</dt><dd>Customer messages arrive as free text, so someone has to read each one to decide what it is and how urgent it is.</dd>
+          <dt>My role</dt><dd>Built the whole API: create, read, update and delete for orders on SQLite with Pydantic validation, plus a <code>/classify</code> endpoint that calls the Anthropic API to return a category, an urgency and a one-line summary.</dd>
+          <dt>Key decision</dt><dd>Claude must reply in a fixed JSON shape, and anything that doesn’t parse or uses an unknown category falls back to “unknown”. If the Anthropic API is down, the endpoint returns a clear 502 instead of crashing.</dd>
+          <dt>Result</dt><dd>Anyone can clone and run it with their own API key. The order endpoints work without a key, and the key stays out of the code and the repo.</dd>
         </dl>
-        <ul class="tags"><li>[Terraform]</li><li>[Kubernetes]</li><li>[Prometheus]</li></ul>
-        <div class="links"><a href="#">Write-up</a><a href="#">Source code</a></div>
+        <ul class="tags"><li>Python</li><li>FastAPI</li><li>Pydantic</li><li>SQLite</li><li>Anthropic API</li></ul>
+        <div class="links"><a href="https://github.com/henrymrrtt67/simple-python-api-endpoint-file">Source code</a></div>
       </article>
 
       <article class="project">
