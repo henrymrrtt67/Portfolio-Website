@@ -32,18 +32,8 @@
     <p class="lede">A Software Developer based in Melbourne, Australia. I am a Proven developer adept at rapidly deciphering complex codebases, designing long-term preventative solutions, and translating technical details for non-technical stakeholders. Fully versed across the stack, with specialized expertise in C# and SQL.</p>
     <div class="btns">
       <a class="btn primary" href="#projects">See my work</a>
-      <a class="btn" href="mailto:henrymrrtt1@gmail.com">Email me</a>
+      <a class="btn" href="#contact">Email me</a>
       <a class="btn" href="/Henry-Merritt's-cv.pdf">Download résumé</a>
-    </div>
-
-    <div class="status" aria-label="Availability, last 90 days">
-      <div class="status-head">
-        <span class="ok"><span class="dot"></span>Open to Contracted roles</span>
-        <span>99.9% uptime on my side projects</span>
-      </div>
-      <div class="bars" id="bars" role="img" aria-label="Ninety day uptime bar, nearly all days operational"></div>
-      <p class="status-foot"><span>90 days ago</span><span>Today</span></p>
-      <p class="status-note">Placeholder bar. Swap in a real number you’re proud of, such as uptime you maintained or incidents you cut.</p>
     </div>
   </div>
 </section>
@@ -175,8 +165,32 @@
 <footer id="contact">
   <div class="wrap">
     <h2>Let’s talk</h2>
-    <p>I’m looking for contracted roles, both remotely and in person in Melbourne, Australia. Fastest way to register your interest is through email.</p>
-    <p><a class="big-mail" href="mailto:henrymrrtt1@gmail.com">softwarewithhenry@gmail.com</a></p>
+    <p>I’m looking for contracted roles, both remotely and in person in Melbourne, Australia. Fastest way to register your interest is to send me a message below.</p>
+    <form class="contact" id="contact-form" novalidate>
+      <div class="contact-row">
+        <label>Your name
+          <input name="name" type="text" autocomplete="name" required maxlength="100">
+        </label>
+        <label>Your email
+          <input name="email" type="email" autocomplete="email" required maxlength="254">
+        </label>
+      </div>
+      <label>Subject
+        <input name="subject" type="text" required maxlength="150" placeholder="e.g. Contract role: .NET developer, 3 months">
+      </label>
+      <label>Message
+        <textarea name="message" rows="5" required maxlength="3000"></textarea>
+      </label>
+      <!-- Honeypot: hidden from people, so only bots fill it in -->
+      <label class="contact-trap" aria-hidden="true">Website
+        <input name="website" type="text" tabindex="-1" autocomplete="off">
+      </label>
+      <div class="contact-foot">
+        <button type="submit" class="contact-send">Send message</button>
+        <p class="contact-status" id="contact-status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+    <p class="contact-alt">Or email me directly at <a href="mailto:softwarewithhenry@gmail.com">softwarewithhenry@gmail.com</a></p>
     <p><a href="https://github.com/henrymrrtt67">GitHub</a> &nbsp;·&nbsp; <a href="https://linkedin.com/in/henry-merritt-1214268b">LinkedIn</a></p>
     <p>© <span id="yr">2026</span> Henry Merritt</p>
   </div>
@@ -184,5 +198,6 @@
 <script is:inline src="/scripts/index.js"></script>
 <script is:inline src="/scripts/quiz.js"></script>
 <script is:inline src="/scripts/ci-status.js"></script>
+<script is:inline src="/scripts/contact.js"></script>
 </body>
 </html>
