@@ -124,7 +124,7 @@
           <dt>Result</dt><dd>Live, with 377 automated tests, running on Oracle Cloud’s free tier for $0 a month. I also built a Chrome, Edge and Firefox extension that shows who owns the news site you’re reading, as a cheap way to test demand before building further.</dd>
         </dl>
         <ul class="tags"><li>ASP.NET Core</li><li>SQLite</li><li>Docker</li><li>Stripe</li><li>GitHub Actions</li></ul>
-        <div class="links"><a href="https://bullpennews.duckdns.org">Live site</a><a href="https://github.com/henrymrrtt67/bullpen-case-study">Case study</a><a href="https://github.com/henrymrrtt67/news-accumulator">Source code</a><a href="https://github.com/henrymrrtt67/news-accumulator-browser-extension">Extension</a></div>
+        <div class="links"><a href="https://bullpennews.duckdns.org">Live site</a><a href="https://github.com/henrymrrtt67/bullpen-case-study">Case study</a><a href="https://github.com/henrymrrtt67/news-accumulator">Source code</a><a href="https://github.com/henrymrrtt67/news-accumulator-browser-extension">Extension</a><a class="ci" data-ci="bullpen" href="https://github.com/henrymrrtt67/news-accumulator/actions" hidden></a></div>
       </article>
 
       <article class="project">
@@ -150,7 +150,7 @@
           <dt>Result</dt><dd>Breaking the provider on purpose, by renaming a field, fails the build and names the exact field. I added that check after finding the first version’s provider test never verified anything.</dd>
         </dl>
         <ul class="tags"><li>.NET 10</li><li>C#</li><li>Pact</li><li>xUnit</li><li>GitHub Actions</li></ul>
-        <div class="links"><a href="https://github.com/henrymrrtt67/BasicPact">Source code</a></div>
+        <div class="links"><a href="https://github.com/henrymrrtt67/BasicPact">Source code</a><a class="ci" data-ci="basicpact" href="https://github.com/henrymrrtt67/BasicPact/actions" hidden></a><button type="button" class="ci-run" data-ci-run="basicpact" hidden>Run the tests</button><p class="ci-msg" data-ci-msg="basicpact" aria-live="polite"></p></div>
       </article>
 
     </div>
@@ -183,5 +183,6 @@
 </footer>
 <script is:inline src="/scripts/index.js"></script>
 <script is:inline src="/scripts/quiz.js"></script>
+<script is:inline src="/scripts/ci-status.js"></script>
 </body>
 </html>
