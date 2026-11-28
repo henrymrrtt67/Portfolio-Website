@@ -1,0 +1,88 @@
+# Checks every pull request and every push to main. The GitHub Pages deploy also runs
+# these checks first (see pages.yml), so a change that fails them never goes live.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its older, now-outdated run
+concurrency:
+  group: ci-${{ github.workflow_ref }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  backend-tests:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      # The tests use fakes for GitHub and Gmail, so no secrets are needed
+      - run: npm test
+      # Fail on known high-severity vulnerabilities in what ships to production
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+  frontend-build:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      # Built the same way as the Pages deploy, under the /Portfolio-Website/ sub-path
+      - name: Build like GitHub Pages
+        run: npm run build
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}
+          PUBLIC_API_BASE: https://api.example.com
+      - name: Check every local link points under the sub-path
+        run: |
+          bad=$(grep -oE '(href|src)="/[^"]*"' dist/index.html | grep -v "=\"/${{ github.event.repository.name }}/" || true)
+          if [ -n "$bad" ]; then echo "Links missing the base path:"; echo "$bad"; exit 1; fi
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t portfolio-website:ci .
+      # Start the container and check the site and an API route actually respond
+      - name: Smoke test
+        run: |
+          docker run -d --name portfolio -p 3000:3000 portfolio-website:ci
+          for i in $(seq 1 30); do
+            curl -fs http://localhost:3000/ >/dev/null && break
+            sleep 1
+          done
+          check() {
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$1")
+            echo "$1 -> $code"
+            [ "$code" = "$2" ] || { docker logs portfolio; exit 1; }
+          }
+          check / 200
+          check /styles/index.css 200
+          check /api/quizzes/questions/random 200
+          check /api/does-not-exist 404
