@@ -1,3 +1,9 @@
+---
+// BASE_URL is "/" for Docker builds and "/Portfolio-Website/" on GitHub Pages
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// Where the Express API lives. Empty means the same site (Docker); the Pages build sets it.
+const apiBase = (import.meta.env.PUBLIC_API_BASE ?? '').replace(/\/$/, '');
+---
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,18 +11,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Henry Merritt – Freelance Developer</title>
 <meta name="description" content="Freelance Developer">
-<link rel="icon" href="/logo.svg" type="image/svg+xml">
-<link rel="icon" href="/logo-512.png" type="image/png" sizes="512x512">
-<link rel="apple-touch-icon" href="/logo-512.png">
+<meta name="api-base" content={apiBase}>
+<link rel="icon" href={`${base}/logo.svg`} type="image/svg+xml">
+<link rel="icon" href={`${base}/logo-512.png`} type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href={`${base}/logo-512.png`}>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles/index.css">
+<link rel="stylesheet" href={`${base}/styles/index.css`}>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top"><img class="brand-logo" src="/logo.svg" alt="" width="36" height="36">Henry Merritt</a>
+    <a class="brand" href="#top"><img class="brand-logo" src={`${base}/logo.svg`} alt="" width="36" height="36">Henry Merritt</a>
     <nav aria-label="Main">
       <a href="#about">About</a>
       <a href="#skills">Skills</a>
@@ -37,7 +44,7 @@
     <div class="btns">
       <a class="btn primary" href="#projects">See my work</a>
       <a class="btn" href="#contact">Email me</a>
-      <a class="btn" href="/Henry-Merritt's-cv.pdf">Download résumé</a>
+      <a class="btn" href={`${base}/Henry-Merritt's-cv.pdf`}>Download résumé</a>
     </div>
   </div>
 </section>
@@ -199,9 +206,9 @@
     <p>© <span id="yr">2026</span> Henry Merritt</p>
   </div>
 </footer>
-<script is:inline src="/scripts/index.js"></script>
-<script is:inline src="/scripts/quiz.js"></script>
-<script is:inline src="/scripts/ci-status.js"></script>
-<script is:inline src="/scripts/contact.js"></script>
+<script is:inline src={`${base}/scripts/index.js`}></script>
+<script is:inline src={`${base}/scripts/quiz.js`}></script>
+<script is:inline src={`${base}/scripts/ci-status.js`}></script>
+<script is:inline src={`${base}/scripts/contact.js`}></script>
 </body>
 </html>

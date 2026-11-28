@@ -3,16 +3,20 @@ const helmet = require('helmet');
 const quizRoutes = require('./routes/quiz.routes');
 const ciRoutes = require('./routes/ci.routes');
 const contactRoutes = require('./routes/contact.routes');
-const { securityHeaders, apiLimiter, notFound, errorHandler } = require('./middleware/security');
+const { securityHeaders, apiLimiter, cors, notFound, errorHandler } = require('./middleware/security');
 
 const app = express();
 
 app.disable('x-powered-by');
-// If deployed behind a reverse proxy (nginx, Render, Fly, etc.), uncomment so
-// rate limiting sees the real client IP instead of the proxy's:
-// app.set('trust proxy', 1);
+// Behind a reverse proxy (Caddy, nginx, Render, Fly, etc.) set TRUST_PROXY=1, so rate
+// limiting sees each visitor's real IP instead of the proxy's (which would make every
+// visitor share one limit). Leave it unset when the app is reached directly.
+if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || 1);
 
 app.use('/api', securityHeaders);
+// Lets the sites in CORS_ORIGINS (e.g. the GitHub Pages site) call the API. Runs before
+// the rate limiter so browsers' preflight checks don't use up visitors' allowance.
+app.use('/api', cors);
 // Contact messages need more room; this runs first, and the 1kb parser below skips bodies already read
 app.use('/api/contact', express.json({ limit: '16kb' }));
 app.use('/api', express.json({ limit: '1kb' })); // other payloads here are tiny

@@ -1,6 +1,8 @@
 // Contact form: sends the message to /api/contact, which emails it to Henry
 // with the visitor's address as Reply-To.
 document.addEventListener('DOMContentLoaded', function () {
+  // Where the API lives: same site by default, or another server (set at build time)
+  var API_BASE = (document.querySelector('meta[name="api-base"]') || {}).content || '';
   var form = document.getElementById('contact-form');
   var statusEl = document.getElementById('contact-status');
   if (!form || !statusEl) return;
@@ -39,7 +41,7 @@ document.addEventListener('DOMContentLoaded', function () {
     button.textContent = 'Sending…';
     setStatus('', null);
 
-    fetch('/api/contact', {
+    fetch(API_BASE + '/api/contact', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'portfolio' },
       body: JSON.stringify({

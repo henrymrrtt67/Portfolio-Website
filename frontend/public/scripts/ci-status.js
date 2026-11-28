@@ -2,6 +2,8 @@
 // each project, fetched through the backend (/api/ci), which caches GitHub's answer.
 // Projects that allow it also get a "Run the tests" button that starts a new run.
 document.addEventListener('DOMContentLoaded', function () {
+  // Where the API lives: same site by default, or another server (set at build time)
+  var API_BASE = (document.querySelector('meta[name="api-base"]') || {}).content || '';
   var pills = document.querySelectorAll('[data-ci]');
   if (!pills.length) return;
 
@@ -100,7 +102,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function load() {
-    fetch('/api/ci')
+    fetch(API_BASE + '/api/ci')
       .then(function (res) { return res.ok ? res.json() : Promise.reject(res.status); })
       .then(function (body) { (body.data || []).forEach(render); })
       .catch(function () {
@@ -121,7 +123,7 @@ document.addEventListener('DOMContentLoaded', function () {
       button.textContent = 'Starting…';
       setMessage(project, '');
 
-      fetch('/api/ci/' + encodeURIComponent(project) + '/run', {
+      fetch(API_BASE + '/api/ci/' + encodeURIComponent(project) + '/run', {
         method: 'POST',
         headers: { 'X-Requested-With': 'portfolio' },
       })
