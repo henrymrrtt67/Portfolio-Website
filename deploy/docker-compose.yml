@@ -1,0 +1,31 @@
+# The portfolio API on the Oracle server, next to Bullpen. The website itself is on
+# GitHub Pages; this runs only the Express API it calls (quiz, CI status, contact form).
+#
+# Bullpen's Caddy serves HTTPS for it: deploy/portfolio-api.caddy is copied into
+# Bullpen's deploy/sites/ folder (see deploy/deploy.sh). The API joins Bullpen's
+# Docker network so Caddy can reach it; its port is never published to the internet.
+#
+# Secrets (GMAIL_USER, GMAIL_APP_PASSWORD, GITHUB_DISPATCH_TOKEN) go in deploy/.env
+# on the server, which git ignores. Run from this folder:  docker compose up -d --build
+name: portfolio
+
+services:
+  api:
+    build: ..                       # the repo's Dockerfile
+    image: portfolio-api:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      STATIC_DIR: ""                # API only; the site is served by GitHub Pages
+      TRUST_PROXY: "1"              # behind Caddy: rate limit by visitors' real IPs
+      CORS_ORIGINS: https://henrymrrtt67.github.io
+    expose:
+      - "3000"                      # reachable by Caddy only
+    networks:
+      bullpen:
+        aliases: [portfolio-api]    # the name Caddy's site block points at
+
+networks:
+  bullpen:
+    external: true
+    name: bullpen_default           # created by Bullpen's docker compose
